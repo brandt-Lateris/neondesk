@@ -1,0 +1,27 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Proxy API calls to the Express backend in development.
+  // In production, configure your reverse proxy (nginx, etc.) instead.
+  async rewrites() {
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${backendUrl}/api/:path*`,
+      },
+    ];
+  },
+
+  // Enable React strict mode for better development experience
+  reactStrictMode: true,
+
+  // Optimize production builds
+  poweredByHeader: false,
+
+  // Configure image domains if needed in the future
+  images: {
+    unoptimized: true, // No external images in this demo app
+  },
+};
+
+module.exports = nextConfig;

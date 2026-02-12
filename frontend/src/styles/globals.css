@@ -1,0 +1,176 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #12121a;
+    --bg-tertiary: #1a1a2e;
+    --border-default: #2a2a3a;
+    --border-glow: rgba(0, 240, 255, 0.2);
+    --text-primary: #f0f0f0;
+    --text-secondary: #a0a0b0;
+    --text-tertiary: #6b7280;
+    --neon-cyan: #00f0ff;
+    --neon-green: #39ff14;
+    --neon-amber: #ff9f1c;
+    --neon-red: #ff3366;
+    --neon-purple: #a855f7;
+    --muted-green: #2a9d4a;
+    --grey-muted: #6b7280;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) var(--bg-primary);
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border-radius: 3px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: rgba(18, 18, 26, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(42, 42, 58, 0.6);
+    border-radius: 12px;
+  }
+
+  .glass-card-hover {
+    transition: border-color 200ms ease-out, box-shadow 200ms ease-out, transform 200ms ease-out;
+  }
+
+  .glass-card-hover:hover {
+    border-color: var(--border-glow);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.15), 0 0 24px rgba(0, 240, 255, 0.05);
+    transform: scale(1.02);
+  }
+
+  .neon-text-cyan {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+  }
+
+  .neon-text-green {
+    color: var(--neon-green);
+    text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+  }
+
+  .neon-text-amber {
+    color: var(--neon-amber);
+    text-shadow: 0 0 8px rgba(255, 159, 28, 0.4);
+  }
+
+  .neon-text-red {
+    color: var(--neon-red);
+    text-shadow: 0 0 8px rgba(255, 51, 102, 0.4);
+  }
+
+  .glow-green {
+    filter: drop-shadow(0 0 6px #39ff14) drop-shadow(0 0 12px rgba(57, 255, 20, 0.4));
+  }
+
+  .glow-cyan {
+    filter: drop-shadow(0 0 6px #00f0ff) drop-shadow(0 0 12px rgba(0, 240, 255, 0.4));
+  }
+
+  .glow-amber {
+    filter: drop-shadow(0 0 6px #ff9f1c) drop-shadow(0 0 12px rgba(255, 159, 28, 0.4));
+  }
+
+  .glow-red {
+    filter: drop-shadow(0 0 6px #ff3366) drop-shadow(0 0 12px rgba(255, 51, 102, 0.4));
+  }
+
+  .pulse-available {
+    animation: neon-pulse 2s ease-in-out infinite;
+  }
+
+  .btn-primary {
+    @apply bg-neon-cyan text-bg-primary font-semibold px-4 py-2 rounded-button
+           transition-all duration-200 hover:brightness-110 hover:shadow-glow-cyan
+           active:scale-[0.97] disabled:bg-border-default disabled:text-text-tertiary
+           disabled:cursor-not-allowed disabled:shadow-none disabled:hover:brightness-100;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent text-neon-cyan border border-neon-cyan px-4 py-2 rounded-button
+           transition-all duration-200 hover:bg-neon-cyan/10 hover:shadow-glow-cyan
+           active:scale-[0.97] disabled:border-border-default disabled:text-text-tertiary
+           disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:shadow-none;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-text-secondary px-4 py-2 rounded-button
+           transition-all duration-200 hover:text-text-primary
+           active:scale-[0.97];
+  }
+
+  .btn-danger {
+    @apply bg-transparent text-neon-red border border-neon-red px-4 py-2 rounded-button
+           transition-all duration-200 hover:bg-neon-red/10 hover:shadow-glow-red
+           active:scale-[0.97];
+  }
+
+  .input-field {
+    @apply w-full bg-bg-secondary border border-border-default rounded-input px-3 py-2
+           text-text-primary placeholder-text-tertiary
+           focus:outline-none focus:border-neon-cyan/50 focus:shadow-glow-cyan
+           transition-all duration-200;
+  }
+
+  .select-field {
+    @apply w-full bg-bg-secondary border border-border-default rounded-input px-3 py-2
+           text-text-primary appearance-none cursor-pointer
+           focus:outline-none focus:border-neon-cyan/50 focus:shadow-glow-cyan
+           transition-all duration-200;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a0b0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(42, 42, 58, 0.3) 25%,
+      rgba(42, 42, 58, 0.6) 50%,
+      rgba(42, 42, 58, 0.3) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+}
+
+/* Keyframes are defined in tailwind.config.js (single source of truth).
+   Tailwind generates @keyframes from the theme.extend.keyframes config. */

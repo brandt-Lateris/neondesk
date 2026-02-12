@@ -1,0 +1,25 @@
+{
+  "name": "neondesk-backend",
+  "version": "1.0.0",
+  "description": "NeonDesk co-working space booking API server",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node -e \"require('./src/config/db').query(require('fs').readFileSync('./src/db/migrations/001_schema.sql','utf8')).then(()=>{console.log('Migration complete');process.exit(0)}).catch(e=>{console.error(e);process.exit(1)})\"",
+    "seed": "node src/db/seed.js",
+    "setup": "npm run migrate && npm run seed"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "pg": "^8.13.1",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
