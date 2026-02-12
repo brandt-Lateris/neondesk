@@ -175,14 +175,20 @@ export function generateTimeSlots(startHour = 6, endHour = 22) {
 /** Get today's date as YYYY-MM-DD in local timezone. */
 export function getTodayDate() {
   const now = new Date();
-  return now.toISOString().split('T')[0];
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /** Get a date N days from today as YYYY-MM-DD. */
 export function getDateOffset(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /** Check if a time string (HH:MM) has passed today. */

@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+// In production, the frontend is served at /neondesk and the ALB routes
+// /neondesk/api/* to the backend. In local dev, Next.js rewrites proxy /api/*.
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/neondesk/api';
 
 function getSessionId() {
   if (typeof window !== 'undefined') {

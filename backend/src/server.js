@@ -64,20 +64,27 @@ app.use(sessionMiddleware);
 // Mount Routes
 // -----------------------------------------------------------------
 
-// Spaces & Floors
-app.use('/api', spacesRoutes);
+// API_PREFIX controls the primary mount point. In production behind the ALB,
+// requests arrive at /neondesk/api/* (ALB does not strip the path prefix).
+// Default is '/api' for local development.
+const apiPrefix = process.env.API_PREFIX || '/api';
 
-// Bookings
-app.use('/api', bookingsRoutes);
+function mountRoutes(prefix) {
+  app.use(prefix, spacesRoutes);
+  app.use(prefix, bookingsRoutes);
+  app.use(prefix, sessionsRoutes);
+  app.use(prefix, promoCodesRoutes);
+  app.use(prefix, adminRoutes);
+}
 
-// Sessions
-app.use('/api', sessionsRoutes);
+// Mount at the configured prefix (e.g. '/neondesk/api' in production)
+mountRoutes(apiPrefix);
 
-// Promo Codes
-app.use('/api', promoCodesRoutes);
-
-// Admin routes
-app.use('/api', adminRoutes);
+// Also mount at '/api' for backwards compatibility, health checks, and local dev
+// (only if the prefix is different from '/api')
+if (apiPrefix !== '/api') {
+  mountRoutes('/api');
+}
 
 // -----------------------------------------------------------------
 // 404 Handler -- Catch unmatched routes
@@ -90,6 +97,17 @@ app.use('/api/*', (req, res) => {
     },
   });
 });
+
+if (apiPrefix !== '/api') {
+  app.use(`${apiPrefix}/*`, (req, res) => {
+    res.status(404).json({
+      error: {
+        code: 'NOT_FOUND',
+        message: `Route ${req.method} ${req.originalUrl} not found`,
+      },
+    });
+  });
+}
 
 // -----------------------------------------------------------------
 // Global Error Handler
@@ -142,9 +160,46 @@ async function runSeedIfNeeded() {
 }
 
 /**
+ * Ensure the target database exists by connecting to the default 'postgres' database.
+ */
+async function ensureDatabaseExists() {
+  const dbName = process.env.PGDATABASE || 'neondesk';
+  const { Pool } = require('pg');
+  const adminPool = new Pool({
+    host: process.env.PGHOST || 'localhost',
+    port: parseInt(process.env.PGPORT, 10) || 5432,
+    database: 'postgres',
+    user: process.env.PGUSER || 'postgres',
+    password: process.env.PGPASSWORD || 'postgres',
+    ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined,
+  });
+  try {
+    const result = await adminPool.query(
+      "SELECT 1 FROM pg_database WHERE datname = $1", [dbName]
+    );
+    if (result.rows.length === 0) {
+      console.log(`[DB] Database '${dbName}' does not exist. Creating...`);
+      await adminPool.query(`CREATE DATABASE "${dbName}"`);
+      console.log(`[DB] Database '${dbName}' created successfully.`);
+    } else {
+      console.log(`[DB] Database '${dbName}' already exists.`);
+    }
+  } finally {
+    await adminPool.end();
+  }
+}
+
+/**
  * Initialize the database: test connection, run migrations if needed, seed if empty.
  */
 async function initializeDatabase() {
+  // First, ensure the database exists
+  try {
+    await ensureDatabaseExists();
+  } catch (err) {
+    console.warn('[DB] Could not auto-create database (non-fatal):', err.message);
+  }
+
   console.log('[DB] Testing database connection...');
   const connected = await testConnection();
   if (!connected) {
@@ -203,10 +258,11 @@ async function start() {
       console.log(`  Port:        ${PORT}`);
       console.log(`  Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(`  CORS:        ${corsOrigins.join(', ')}`);
+      console.log(`  API Prefix:  ${apiPrefix}`);
       console.log(`  Database:    ${process.env.PGDATABASE || 'neondesk'}@${process.env.PGHOST || 'localhost'}:${process.env.PGPORT || '5432'}`);
       console.log('');
       console.log('  Endpoints:');
-      console.log('    GET    /api/health');
+      console.log(`    GET    ${apiPrefix}/health`);
       console.log('    GET    /api/spaces');
       console.log('    GET    /api/spaces/:id');
       console.log('    GET    /api/spaces/:id/availability');

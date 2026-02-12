@@ -39,18 +39,24 @@ A full-stack co-working space booking and management demo application with a dar
 | **Database** | PostgreSQL 14+ |
 | **Design** | Dark-mode neon aesthetic (cyan `#00e5ff`, green `#39ff14`, amber `#ff9f1c` accents) |
 
+## Live Demo
+
+- **Customer site:** [https://www.laterisgrp.com/neondesk](https://www.laterisgrp.com/neondesk)
+- **Admin dashboard:** [https://www.laterisgrp.com/neondesk/admin](https://www.laterisgrp.com/neondesk/admin)
+
 ## Prerequisites
 
 - **Node.js** 18 or higher
 - **PostgreSQL** 14 or higher
 - **npm** (included with Node.js)
+- **Docker** (optional, for containerized setup)
 
 ## Quick Start
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/bhambrick/neondesk.git
+git clone https://github.com/brandt-Lateris/neondesk.git
 cd neondesk
 ```
 
@@ -94,8 +100,23 @@ npm run dev
 
 ### 5. Open the app
 
-- **Customer site:** [http://localhost:3000](http://localhost:3000)
-- **Admin dashboard:** [http://localhost:3000/admin](http://localhost:3000/admin)
+- **Customer site:** [http://localhost:3000/neondesk](http://localhost:3000/neondesk)
+- **Admin dashboard:** [http://localhost:3000/neondesk/admin](http://localhost:3000/neondesk/admin)
+
+## Docker Setup
+
+Run the full stack (PostgreSQL + backend + frontend) with a single command:
+
+```bash
+docker compose up --build
+```
+
+This starts:
+- **PostgreSQL** on port 5432 (auto-creates database, runs migrations, seeds data)
+- **Backend API** on port 3001
+- **Frontend** on port 3000
+
+Open [http://localhost:3000/neondesk](http://localhost:3000/neondesk) when all services are healthy.
 
 ## Environment Variables
 
@@ -114,15 +135,19 @@ npm run dev
 | `CORS_ORIGINS` | `http://localhost:3000` | Allowed CORS origins (comma-separated) |
 | `SESSION_TTL_HOURS` | `2` | Guest session time-to-live in hours |
 | `CLEANUP_INTERVAL_MINUTES` | `15` | Interval for expired session cleanup job |
+| `PGSSL` | *(unset)* | Set to `true` for SSL connections (required for RDS) |
+| `API_PREFIX` | `/api` | Route mount prefix (production: `/neondesk/api`) |
 
 ## Project Structure
 
 ```
 neondesk/
+├── docker-compose.yml            # Full-stack Docker orchestration
+├── CLAUDE.md                     # AI assistant guidance
 ├── backend/
 │   ├── .env.example              # Environment variable template
+│   ├── Dockerfile                # Backend container image
 │   ├── package.json
-│   ├── setup.sh                  # Database setup helper script
 │   └── src/
 │       ├── server.js             # Express app entry point
 │       ├── config/
@@ -148,6 +173,7 @@ neondesk/
 │       └── utils/
 │           └── helpers.js        # Validation and utility functions
 ├── frontend/
+│   ├── Dockerfile                # Multi-stage frontend build
 │   ├── next.config.js
 │   ├── tailwind.config.js
 │   ├── package.json
@@ -187,6 +213,7 @@ neondesk/
 │       │   ├── api.js            # Backend API client
 │       │   └── utils.js          # Frontend utility functions
 │       └── styles/               # Global styles and Tailwind config
+├── infrastructure/               # AWS deployment configs (ECS task defs, provisioning)
 └── master.md                     # Master requirements document
 ```
 
@@ -213,9 +240,21 @@ NeonDesk uses an **ephemeral data model** designed for repeatable demos:
 
 This means the database resets itself naturally -- every 2 hours, guest-generated data disappears, leaving a clean environment for the next demo.
 
+## Production Deployment
+
+NeonDesk is deployed on AWS using ECS Fargate behind an Application Load Balancer, with CloudFront for HTTPS termination. The infrastructure is provisioned via the script at `infrastructure/provision-aws.sh`.
+
+**Architecture:**
+- **CloudFront** → ALB path-based routing (`/neondesk/api/*` → backend, `/neondesk/*` → frontend)
+- **ECS Fargate** — two services (backend + frontend), 256 CPU / 512 MB each
+- **RDS PostgreSQL** — managed database with SSL
+- **ECR** — container image registry for both services
+
+Task definitions are in `infrastructure/backend-task-def.json` and `infrastructure/frontend-task-def.json`.
+
 ## API Endpoints
 
-All endpoints are prefixed with `/api`.
+All endpoints are prefixed with `/api` (or `/neondesk/api` in production).
 
 ### Spaces & Floors
 

@@ -1,0 +1,35 @@
+{
+  "family": "neondesk-frontend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::326884876335:role/agent-sprint-team-production-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::326884876335:role/neondesk-ecs-task",
+  "containerDefinitions": [
+    {
+      "name": "frontend",
+      "image": "326884876335.dkr.ecr.us-east-1.amazonaws.com/neondesk-frontend:latest",
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "HOSTNAME", "value": "0.0.0.0" },
+        { "name": "NEXT_PUBLIC_API_URL", "value": "/neondesk/api" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/neondesk-frontend",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "essential": true
+    }
+  ]
+}

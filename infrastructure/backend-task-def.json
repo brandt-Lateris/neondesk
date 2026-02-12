@@ -1,0 +1,44 @@
+{
+  "family": "neondesk-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::326884876335:role/agent-sprint-team-production-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::326884876335:role/neondesk-ecs-task",
+  "containerDefinitions": [
+    {
+      "name": "backend",
+      "image": "326884876335.dkr.ecr.us-east-1.amazonaws.com/neondesk-backend:latest",
+      "portMappings": [
+        {
+          "containerPort": 3001,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "PORT", "value": "3001" },
+        { "name": "API_PREFIX", "value": "/neondesk/api" },
+        { "name": "PGHOST", "value": "agent-sprint-team-production-postgres.cyruasyo86uk.us-east-1.rds.amazonaws.com" },
+        { "name": "PGPORT", "value": "5432" },
+        { "name": "PGDATABASE", "value": "neondesk" },
+        { "name": "PGUSER", "value": "agent_sprint" },
+        { "name": "PGPASSWORD", "value": "bmcfQdRKHHKZ2s8ngASXPTDvfp-Rl%tB" },
+        { "name": "PGSSL", "value": "true" },
+        { "name": "CORS_ORIGINS", "value": "https://www.laterisgrp.com,https://laterisgrp.com,http://neondesk-alb-2065789292.us-east-1.elb.amazonaws.com" },
+        { "name": "SESSION_TTL_HOURS", "value": "2" },
+        { "name": "CLEANUP_INTERVAL_MINUTES", "value": "15" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/neondesk-backend",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "essential": true
+    }
+  ]
+}
